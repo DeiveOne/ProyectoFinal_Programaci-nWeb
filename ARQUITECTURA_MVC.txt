@@ -1,0 +1,24 @@
+Arquitectura actual del Gabinete Jurídico
+
+La aplicación funcional está organizada con MVC ligero en PHP nativo:
+- app/Controllers: autenticación, dashboards, clientes, expedientes y usuarios.
+- app/Models: persistencia PDO para usuario, cliente, asunto y estadísticas.
+- app/Views: acceso, recuperación, dashboards y pantallas de gestión.
+- app/Core: conexión compartida a MySQL.
+- config: credenciales y URL de aplicación.
+- database: esquema, migraciones y creación inicial del administrador.
+- public/index.php: punto de entrada y enrutador de la aplicación.
+- public/libs y public/assets: recursos compartidos del navegador.
+
+Los archivos PHP de la carpeta abogados/ son rutas de compatibilidad que redirigen
+al enrutador MVC; ya no contienen lógica de negocio ni consultas SQL.
+El ejemplo pdf_gen/ está en public/pdf_gen y sigue siendo un ejemplo independiente,
+pero comparte las mismas librerías Bootstrap de public/libs.
+
+La relación de procuradores se administra junto con el expediente mediante la tabla
+asunto_procurador. Solo Admin puede cambiar esas asignaciones. Cuando un Procurador
+registra un expediente, este queda asignado automáticamente a su cuenta; al editarlo,
+se conservan las asignaciones existentes. Los módulos ofrecen alta, consulta y edición,
+sin eliminar.
+El módulo de reportes parametrizables sigue siendo una funcionalidad pendiente del
+proyecto, separada de la migración de arquitectura.
