@@ -1,9 +1,9 @@
 Arquitectura actual del Gabinete Jurídico
 
 La aplicación funcional está organizada con MVC ligero en PHP nativo:
-- app/Controllers: autenticación, dashboards, clientes, expedientes y usuarios.
-- app/Models: persistencia PDO para usuario, cliente, asunto y estadísticas.
-- app/Views: acceso, recuperación, dashboards y pantallas de gestión.
+- app/Controllers: autenticación, dashboards, clientes, expedientes, usuarios e informes.
+- app/Models: persistencia PDO para usuario, cliente, asunto, estadísticas e informes.
+- app/Views: acceso, recuperación, dashboards, gestión e informes.
 - app/Core: conexión compartida a MySQL.
 - config: credenciales y URL de aplicación.
 - database: esquema, migraciones y creación inicial del administrador.
@@ -20,5 +20,8 @@ asunto_procurador. Solo Admin puede cambiar esas asignaciones. Cuando un Procura
 registra un expediente, este queda asignado automáticamente a su cuenta; al editarlo,
 se conservan las asignaciones existentes. Los módulos ofrecen alta, consulta y edición,
 sin eliminar.
-El módulo de reportes parametrizables sigue siendo una funcionalidad pendiente del
-proyecto, separada de la migración de arquitectura.
+El informe de expedientes está integrado en MVC y permite filtrar por periodo,
+rango de fechas, cliente, procurador y estado, con opción de limitar a los diez
+expedientes más recientes y exportar los resultados a PDF desde el navegador.
+Los listados de clientes, expedientes y usuarios cuentan con búsqueda y filtros.
+El acceso del Procurador a expedientes se limita a los que tiene asignados.

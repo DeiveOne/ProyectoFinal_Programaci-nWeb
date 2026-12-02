@@ -24,9 +24,12 @@ final class User
         $stmt->execute(['dni' => $dni, 'nombre' => $nombre, 'email' => $email, 'password' => $passwordHash, 'rol' => 'Procurador']);
     }
 
-    public function all(): array
+    public function all(string $search = '', string $role = ''): array
     {
-        return $this->db->query('SELECT id_usuario, dni, nombre, email, rol FROM usuario ORDER BY nombre')->fetchAll();
+        $stmt = $this->db->prepare('SELECT id_usuario, dni, nombre, email, rol FROM usuario WHERE (:search_empty = \'\' OR nombre LIKE :name_pattern OR dni LIKE :dni_pattern OR email LIKE :email_pattern) AND (:role_empty = \'\' OR rol = :role_filter) ORDER BY nombre');
+        $pattern = '%' . $search . '%';
+        $stmt->execute(['search_empty' => $search, 'name_pattern' => $pattern, 'dni_pattern' => $pattern, 'email_pattern' => $pattern, 'role_empty' => $role, 'role_filter' => $role]);
+        return $stmt->fetchAll();
     }
 
     public function find(int $id): ?array

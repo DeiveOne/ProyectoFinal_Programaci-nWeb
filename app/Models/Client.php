@@ -7,9 +7,12 @@ final class Client
 
     public function __construct(PDO $db) { $this->db = $db; }
 
-    public function all(): array
+    public function all(string $search = ''): array
     {
-        return $this->db->query('SELECT id_cliente, dni, nombre, direccion, telefono FROM cliente ORDER BY nombre')->fetchAll();
+        $stmt = $this->db->prepare('SELECT id_cliente, dni, nombre, direccion, telefono FROM cliente WHERE (:search_empty = \'\' OR nombre LIKE :name_pattern OR dni LIKE :dni_pattern OR telefono LIKE :phone_pattern OR direccion LIKE :address_pattern) ORDER BY nombre');
+        $pattern = '%' . $search . '%';
+        $stmt->execute(['search_empty' => $search, 'name_pattern' => $pattern, 'dni_pattern' => $pattern, 'phone_pattern' => $pattern, 'address_pattern' => $pattern]);
+        return $stmt->fetchAll();
     }
 
     public function find(int $id): ?array
@@ -28,6 +31,7 @@ final class Client
 
     public function update(int $id, array $data): void
     {
+        unset($data['id_cliente']);
         $data['id'] = $id;
         $stmt = $this->db->prepare('UPDATE cliente SET dni = :dni, nombre = :nombre, direccion = :direccion, telefono = :telefono WHERE id_cliente = :id');
         $stmt->execute($data);

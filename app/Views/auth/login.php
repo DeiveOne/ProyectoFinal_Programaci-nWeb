@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acceso al Sistema - Gabinete Jurídico</title>
+    <title>Acceso al Sistema - LexGestión Jurídica</title>
     <!-- Bootstrap 5.3 CSS -->
     <link href="libs/bootstrap-5.3.9/css/bootstrap.min.css" rel="stylesheet">
     <!-- Google Fonts Inter -->
@@ -33,17 +33,17 @@
         }
     </style>
 </head>
-<body class="d-flex align-items-center min-vh-100 py-3">
+<body class="d-flex flex-column min-vh-100 py-3">
 
-    <div class="container">
-        <div class="row justify-content-center">
+    <div class="container flex-grow-1 d-flex align-items-center">
+        <div class="row justify-content-center w-100">
             <div class="col-xl-10 col-lg-12">
                 <div class="card login-card overflow-hidden">
                     <div class="row g-0">
                         <!-- Panel Lateral Visual -->
                         <div class="col-md-5 d-none d-md-flex bg-brand-sidebar text-white p-5 flex-column justify-content-between">
                             <div>
-                                <span class="badge bg-primary bg-opacity-25 text-primary mb-3 px-3 py-2 rounded-pill fw-semibold">Gabinete Jurídico</span>
+                                <span class="badge bg-primary bg-opacity-25 text-primary mb-3 px-3 py-2 rounded-pill fw-semibold">LexGestión Jurídica</span>
                                 <h2 class="fw-bold display-6 mt-2">Gestión legal inteligente y segura.</h2>
                                 <p class="text-white-50 mt-3">Plataforma centralizada para el control de expedientes, clientes y equipo legal.</p>
                             </div>
@@ -172,5 +172,6 @@
     </script>
     <?php endif; ?>
 
+    <footer class="app-footer w-100 border-top py-3 text-center small text-secondary">© <?= date('Y') ?> LexGestión Jurídica · Desarrollado por David Enciso y Harol Perez</footer>
 </body>
 </html>

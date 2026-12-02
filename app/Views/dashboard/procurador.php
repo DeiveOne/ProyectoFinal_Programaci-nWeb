@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Procurador - Gabinete Jurídico</title>
+    <title>Panel de Procurador - LexGestión Jurídica</title>
     <!-- Bootstrap 5.3 CSS -->
     <link href="libs/bootstrap-5.3.9/css/bootstrap.min.css" rel="stylesheet">
     <!-- Google Fonts Inter -->
@@ -45,7 +45,7 @@
     <!-- Barra de Navegación del Procurador -->
     <nav class="navbar navbar-expand-lg navbar-custom py-3 px-4">
         <div class="container-fluid">
-            <a class="navbar-brand fw-bold text-dark fs-5" href="#">⚖️ Gabinete Jurídico | Procuraduría</a>
+            <a class="navbar-brand fw-bold text-dark fs-5" href="#">⚖️ LexGestión Jurídica | Procuraduría</a>
             <div class="d-flex align-items-center">
                 <span class="text-secondary small me-3">
                     Procurador(a): <strong class="text-dark"><?php echo htmlspecialchars($_SESSION['nombre']); ?></strong>
@@ -108,5 +108,6 @@
 
     </div>
 
+    <footer class="border-top py-3 text-center small text-secondary">© <?= date('Y') ?> LexGestión Jurídica · Desarrollado por David Enciso y Harol Perez</footer>
 </body>
 </html>

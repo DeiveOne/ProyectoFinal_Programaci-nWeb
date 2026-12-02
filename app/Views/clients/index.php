@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Clientes · Gabinete Jurídico';
+$pageTitle = 'Clientes · LexGestión Jurídica';
 $values = array_merge($editing ?? [], $formData ?? []);
 $editingId = $editing['id_cliente'] ?? $formData['id_cliente'] ?? null;
 require dirname(__DIR__) . '/layout/header.php';
@@ -28,12 +28,17 @@ require dirname(__DIR__) . '/layout/header.php';
     <section class="col-lg-8">
         <div class="card p-4">
             <h2 class="h5 mb-3">Clientes registrados</h2>
+            <form class="row g-2 mb-3" method="get" action="index.php">
+                <input type="hidden" name="route" value="clients">
+                <div class="col"><label class="visually-hidden" for="client-search">Buscar cliente</label><input class="form-control" id="client-search" type="search" name="q" value="<?= e($search) ?>" placeholder="Nombre, DNI, teléfono o dirección"></div>
+                <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Buscar</button> <a class="btn btn-outline-secondary" href="index.php?route=clients">Limpiar</a></div>
+            </form>
             <div class="table-responsive"><table class="table table-hover align-middle">
                 <thead><tr><th>ID</th><th>DNI</th><th>Nombre</th><th>Dirección</th><th>Teléfono</th><th></th></tr></thead>
                 <tbody><?php foreach ($clients as $client): ?><tr>
                     <td><?= (int)$client['id_cliente'] ?></td><td><?= e($client['dni']) ?></td><td><?= e($client['nombre']) ?></td><td><?= e($client['direccion']) ?></td><td><?= e($client['telefono']) ?></td>
                     <td><a class="btn btn-sm btn-outline-primary" href="index.php?route=clients&edit=<?= (int)$client['id_cliente'] ?>">Editar</a></td>
-                </tr><?php endforeach; ?></tbody>
+                </tr><?php endforeach; ?><?php if (!$clients): ?><tr><td colspan="6" class="text-center text-secondary py-4">No hay clientes que coincidan con la búsqueda.</td></tr><?php endif; ?></tbody>
             </table></div>
         </div>
     </section>

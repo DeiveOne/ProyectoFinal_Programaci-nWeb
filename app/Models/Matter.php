@@ -7,7 +7,7 @@ final class Matter
 
     public function __construct(PDO $db) { $this->db = $db; }
 
-    public function all(): array
+    public function all(array $filters = [], ?int $scopeUserId = null): array
     {
         $sql = "SELECT a.num_expediente, a.fecha_inicio, a.fecha_archivo, a.estado, a.id_cliente,
                        c.nombre AS cliente_nombre,
@@ -16,9 +16,39 @@ final class Matter
                 INNER JOIN cliente c ON c.id_cliente = a.id_cliente
                 LEFT JOIN asunto_procurador ap ON ap.num_expediente = a.num_expediente
                 LEFT JOIN usuario u ON u.id_usuario = ap.id_usuario
-                GROUP BY a.num_expediente, a.fecha_inicio, a.fecha_archivo, a.estado, a.id_cliente, c.nombre
-                ORDER BY a.num_expediente DESC";
-        return $this->db->query($sql)->fetchAll();
+                WHERE 1 = 1";
+        $params = [];
+        $search = trim((string)($filters['q'] ?? ''));
+        if ($search !== '') {
+            $sql .= ' AND (CAST(a.num_expediente AS CHAR) LIKE :matter_number OR c.nombre LIKE :client_name)';
+            $params['matter_number'] = '%' . $search . '%';
+            $params['client_name'] = '%' . $search . '%';
+        }
+        if (($filters['estado'] ?? '') !== '') {
+            $sql .= ' AND a.estado = :state';
+            $params['state'] = $filters['estado'];
+        }
+        if (($filters['date_from'] ?? '') !== '') {
+            $sql .= ' AND a.fecha_inicio >= :date_from';
+            $params['date_from'] = $filters['date_from'];
+        }
+        if (($filters['date_to'] ?? '') !== '') {
+            $sql .= ' AND a.fecha_inicio <= :date_to';
+            $params['date_to'] = $filters['date_to'];
+        }
+        $procuratorFilter = (int)($filters['procurador_id'] ?? 0);
+        if ($procuratorFilter > 0) {
+            $sql .= ' AND EXISTS (SELECT 1 FROM asunto_procurador filter_ap WHERE filter_ap.num_expediente = a.num_expediente AND filter_ap.id_usuario = :procurator_filter)';
+            $params['procurator_filter'] = $procuratorFilter;
+        }
+        if ($scopeUserId !== null) {
+            $sql .= ' AND EXISTS (SELECT 1 FROM asunto_procurador scope_ap WHERE scope_ap.num_expediente = a.num_expediente AND scope_ap.id_usuario = :scope_user)';
+            $params['scope_user'] = $scopeUserId;
+        }
+        $sql .= ' GROUP BY a.num_expediente, a.fecha_inicio, a.fecha_archivo, a.estado, a.id_cliente, c.nombre ORDER BY a.fecha_inicio DESC, a.num_expediente DESC';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
     }
 
     public function clients(): array
@@ -31,10 +61,16 @@ final class Matter
         return $this->db->query("SELECT id_usuario, nombre FROM usuario WHERE rol = 'Procurador' ORDER BY nombre")->fetchAll();
     }
 
-    public function find(int $id): ?array
+    public function find(int $id, ?int $assignedUserId = null): ?array
     {
-        $stmt = $this->db->prepare('SELECT num_expediente, fecha_inicio, fecha_archivo, estado, id_cliente FROM asunto WHERE num_expediente = :id');
-        $stmt->execute(['id' => $id]);
+        $sql = 'SELECT asunto.num_expediente, asunto.fecha_inicio, asunto.fecha_archivo, asunto.estado, asunto.id_cliente FROM asunto WHERE asunto.num_expediente = :id';
+        $params = ['id' => $id];
+        if ($assignedUserId !== null) {
+            $sql .= ' AND EXISTS (SELECT 1 FROM asunto_procurador scope_ap WHERE scope_ap.num_expediente = asunto.num_expediente AND scope_ap.id_usuario = :scope_user)';
+            $params['scope_user'] = $assignedUserId;
+        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
         $matter = $stmt->fetch();
         if (!$matter) { return null; }
         $assigned = $this->db->prepare('SELECT u.id_usuario, u.nombre FROM asunto_procurador ap INNER JOIN usuario u ON u.id_usuario = ap.id_usuario WHERE ap.num_expediente = :id ORDER BY u.nombre');

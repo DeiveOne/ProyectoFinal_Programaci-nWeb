@@ -49,7 +49,10 @@ final class UserController
             $editing = $this->users->find((int)$_GET['edit']);
             if (!$editing) { http_response_code(404); $error = 'No se encontró la cuenta solicitada.'; }
         }
-        $users = $this->users->all();
+        $search = trim((string)($_GET['q'] ?? ''));
+        $roleFilter = (string)($_GET['role'] ?? '');
+        if (!in_array($roleFilter, ['', 'Admin', 'Procurador'], true)) { $roleFilter = ''; }
+        $users = $this->users->all($search, $roleFilter);
         $flash = $_SESSION['flash'] ?? null; unset($_SESSION['flash']);
         require dirname(__DIR__) . '/Views/users/index.php';
     }

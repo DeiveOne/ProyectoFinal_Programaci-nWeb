@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Control - Gabinete Jurídico</title>
+    <title>Panel de Control - LexGestión Jurídica</title>
     <!-- Bootstrap 5.3 CSS -->
     <link href="libs/bootstrap-5.3.9/css/bootstrap.min.css" rel="stylesheet">
     <!-- Google Fonts Inter -->
@@ -45,7 +45,7 @@
     <!-- Barra de Navegación Moderna -->
     <nav class="navbar navbar-expand-lg navbar-custom py-3 px-4">
         <div class="container-fluid">
-            <a class="navbar-brand fw-bold text-dark fs-5" href="#">⚖️ Gabinete Jurídico</a>
+            <a class="navbar-brand fw-bold text-dark fs-5" href="#">⚖️ LexGestión Jurídica</a>
             <div class="d-flex align-items-center">
                 <span class="text-secondary small me-3">
                     Admin: <strong class="text-dark"><?php echo htmlspecialchars($_SESSION['nombre']); ?></strong>
@@ -102,6 +102,7 @@
                         <a href="index.php?route=clients" class="btn btn-dark px-4 fw-medium">Administrar Clientes</a>
                         <a href="index.php?route=matters" class="btn btn-light border px-4 fw-medium text-dark">Administrar Expedientes</a>
                         <a href="index.php?route=users" class="btn btn-danger px-4 fw-medium">Gestionar Usuarios y Procuradores</a>
+                        <a href="index.php?route=reports" class="btn btn-outline-primary px-4 fw-medium">Informes de Expedientes</a>
                     </div>
                 </div>
             </div>
@@ -145,5 +146,6 @@
         </div>
     </div>
 
+    <footer class="border-top py-3 text-center small text-secondary">© <?= date('Y') ?> LexGestión Jurídica · Desarrollado por David Enciso y Harol Perez</footer>
 </body>
 </html>

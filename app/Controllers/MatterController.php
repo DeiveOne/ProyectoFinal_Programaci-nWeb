@@ -34,7 +34,7 @@ final class MatterController
 
             if ($role === 'Procurador') {
                 if ($id) {
-                    $currentMatter = $this->matters->find($id);
+                    $currentMatter = $this->matters->find($id, (int)$_SESSION['id_usuario']);
                     if (!$currentMatter) {
                         $error = 'No se encontró el expediente que intentas editar.';
                     } else {
@@ -72,15 +72,41 @@ final class MatterController
         }
 
         $editing = null;
+        $filters = [
+            'q' => trim((string)($_GET['q'] ?? '')),
+            'estado' => (string)($_GET['estado'] ?? ''),
+            'date_from' => trim((string)($_GET['date_from'] ?? '')),
+            'date_to' => trim((string)($_GET['date_to'] ?? '')),
+            'procurador_id' => $role === 'Admin' ? (filter_var($_GET['procurador_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0) : 0,
+        ];
+        if (!in_array($filters['estado'], ['', 'En Trámite', 'Archivado'], true)) { $filters['estado'] = ''; }
+        foreach (['date_from', 'date_to'] as $dateKey) {
+            if ($filters[$dateKey] !== '' && !$this->validDate($filters[$dateKey])) {
+                $filters[$dateKey] = '';
+                $error = 'El filtro contiene una fecha no válida.';
+            }
+        }
+        if ($filters['date_from'] !== '' && $filters['date_to'] !== '' && $filters['date_from'] > $filters['date_to']) {
+            $filters['date_from'] = '';
+            $filters['date_to'] = '';
+            $error = 'La fecha inicial no puede ser posterior a la fecha final.';
+        }
+
         $editId = filter_var($_GET['edit'] ?? $formData['num_expediente'] ?? null, FILTER_VALIDATE_INT);
         if ($editId) {
-            $editing = $this->matters->find((int)$editId);
+            $editing = $this->matters->find((int)$editId, $role === 'Procurador' ? (int)$_SESSION['id_usuario'] : null);
             if (!$editing) { http_response_code(404); $error = 'No se encontró el expediente solicitado.'; }
         }
         $clients = $this->matters->clients();
         $procurators = $this->matters->procurators();
-        $matters = $this->matters->all();
+        $matters = $this->matters->all($filters, $role === 'Procurador' ? (int)$_SESSION['id_usuario'] : null);
         $flash = $_SESSION['flash'] ?? null; unset($_SESSION['flash']);
         require dirname(__DIR__) . '/Views/matters/index.php';
+    }
+
+    private function validDate(string $date): bool
+    {
+        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        return $parsed !== false && $parsed->format('Y-m-d') === $date;
     }
 }

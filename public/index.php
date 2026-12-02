@@ -7,11 +7,13 @@ require dirname(__DIR__) . '/app/Models/User.php';
 require dirname(__DIR__) . '/app/Models/Client.php';
 require dirname(__DIR__) . '/app/Models/Matter.php';
 require dirname(__DIR__) . '/app/Models/Dashboard.php';
+require dirname(__DIR__) . '/app/Models/Report.php';
 require dirname(__DIR__) . '/app/Controllers/AuthController.php';
 require dirname(__DIR__) . '/app/Controllers/ClientController.php';
 require dirname(__DIR__) . '/app/Controllers/MatterController.php';
 require dirname(__DIR__) . '/app/Controllers/UserController.php';
 require dirname(__DIR__) . '/app/Controllers/DashboardController.php';
+require dirname(__DIR__) . '/app/Controllers/ReportController.php';
 
 function e($value): string
 {
@@ -25,6 +27,7 @@ $roleAccess = [
     'clients' => ['Admin', 'Procurador'],
     'matters' => ['Admin', 'Procurador'],
     'users' => ['Admin'],
+    'reports' => ['Admin'],
 ];
 if (isset($roleAccess[$route]) && !in_array($_SESSION['rol'] ?? null, $roleAccess[$route], true)) {
     if (!isset($_SESSION['rol'])) {
@@ -60,6 +63,9 @@ switch ($route) {
         break;
     case 'users':
         (new UserController(Database::connect()))->index();
+        break;
+    case 'reports':
+        (new ReportController(Database::connect()))->matters();
         break;
     case 'logout':
         $_SESSION = [];

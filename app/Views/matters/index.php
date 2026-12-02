@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Expedientes · Gabinete Jurídico';
+$pageTitle = 'Expedientes · LexGestión Jurídica';
 $values = array_merge($editing ?? [], $formData ?? []);
 $editingId = $editing['num_expediente'] ?? $formData['num_expediente'] ?? null;
 $isAdmin = ($_SESSION['rol'] ?? '') === 'Admin';
@@ -48,12 +48,22 @@ require dirname(__DIR__) . '/layout/header.php';
     <section class="col-lg-8">
         <div class="card p-4">
             <h2 class="h5 mb-3">Expedientes registrados</h2>
+            <form class="row g-2 mb-3" method="get" action="index.php">
+                <input type="hidden" name="route" value="matters">
+                <div class="col-lg-3"><label class="visually-hidden" for="matter-search">Buscar expediente</label><input class="form-control" id="matter-search" type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="N.º de expediente o cliente"></div>
+                <div class="col-lg-2"><label class="visually-hidden" for="matter-state">Estado</label><select class="form-select" id="matter-state" name="estado"><option value="">Todos los estados</option><option value="En Trámite" <?= $filters['estado'] === 'En Trámite' ? 'selected' : '' ?>>En trámite</option><option value="Archivado" <?= $filters['estado'] === 'Archivado' ? 'selected' : '' ?>>Archivado</option></select></div>
+                <div class="col-lg-2"><label class="visually-hidden" for="matter-from">Inicio desde</label><input class="form-control" id="matter-from" type="date" name="date_from" value="<?= e($filters['date_from']) ?>" aria-label="Fecha de inicio desde"></div>
+                <div class="col-lg-2"><label class="visually-hidden" for="matter-to">Inicio hasta</label><input class="form-control" id="matter-to" type="date" name="date_to" value="<?= e($filters['date_to']) ?>" aria-label="Fecha de inicio hasta"></div>
+                <?php if ($isAdmin): ?><div class="col-lg-2"><label class="visually-hidden" for="matter-procurator">Procurador</label><select class="form-select" id="matter-procurator" name="procurador_id"><option value="0">Todos los procuradores</option><?php foreach ($procurators as $procurator): ?><option value="<?= (int)$procurator['id_usuario'] ?>" <?= $filters['procurador_id'] === (int)$procurator['id_usuario'] ? 'selected' : '' ?>><?= e($procurator['nombre']) ?></option><?php endforeach; ?></select></div><?php endif; ?>
+                <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Filtrar</button> <a class="btn btn-outline-secondary" href="index.php?route=matters">Limpiar</a></div>
+            </form>
             <div class="table-responsive"><table class="table table-hover align-middle">
                 <thead><tr><th>Expediente</th><th>Cliente</th><th>Inicio</th><th>Archivo</th><th>Estado</th><th>Procuradores</th><th></th></tr></thead>
                 <tbody><?php foreach ($matters as $matter): ?><tr>
                     <td>#<?= (int)$matter['num_expediente'] ?></td><td><?= e($matter['cliente_nombre']) ?></td><td><?= e($matter['fecha_inicio']) ?></td><td><?= e($matter['fecha_archivo'] ?: '—') ?></td><td><?= e($matter['estado']) ?></td><td><?= e($matter['procuradores']) ?></td>
-                    <td><a class="btn btn-sm btn-outline-primary" href="index.php?route=matters&edit=<?= (int)$matter['num_expediente'] ?>">Editar</a></td>
-                </tr><?php endforeach; ?></tbody>
+                    <?php $editParams = ['route' => 'matters', 'edit' => (int)$matter['num_expediente']] + array_filter($filters, static fn($value) => $value !== '' && $value !== 0); ?>
+                    <td><a class="btn btn-sm btn-outline-primary" href="index.php?<?= e(http_build_query($editParams)) ?>">Editar</a></td>
+                </tr><?php endforeach; ?><?php if (!$matters): ?><tr><td colspan="7" class="text-center text-secondary py-4">No hay expedientes que coincidan con los filtros o asignados a esta cuenta.</td></tr><?php endif; ?></tbody>
             </table></div>
         </div>
     </section>

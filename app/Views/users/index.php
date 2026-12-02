@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Usuarios · Gabinete Jurídico';
+$pageTitle = 'Usuarios · LexGestión Jurídica';
 $values = array_merge($editing ?? [], $formData ?? []);
 $editingId = $editing['id_usuario'] ?? $formData['id_usuario'] ?? null;
 require dirname(__DIR__) . '/layout/header.php';
@@ -29,8 +29,15 @@ require dirname(__DIR__) . '/layout/header.php';
     </div></section>
     <section class="col-lg-8"><div class="card p-4">
         <h2 class="h5 mb-3">Cuentas registradas</h2>
+        <form class="row g-2 mb-3" method="get" action="index.php">
+            <input type="hidden" name="route" value="users">
+            <div class="col"><label class="visually-hidden" for="user-search">Buscar cuenta</label><input class="form-control" id="user-search" type="search" name="q" value="<?= e($search) ?>" placeholder="Nombre, DNI o correo"></div>
+            <div class="col-auto"><label class="visually-hidden" for="user-role">Filtrar por rol</label><select class="form-select" id="user-role" name="role"><option value="">Todos los roles</option><option value="Admin" <?= $roleFilter === 'Admin' ? 'selected' : '' ?>>Admin</option><option value="Procurador" <?= $roleFilter === 'Procurador' ? 'selected' : '' ?>>Procurador</option></select></div>
+            <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Filtrar</button> <a class="btn btn-outline-secondary" href="index.php?route=users">Limpiar</a></div>
+        </form>
         <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>ID</th><th>DNI</th><th>Nombre</th><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody>
         <?php foreach ($users as $user): ?><tr><td><?= (int)$user['id_usuario'] ?></td><td><?= e($user['dni']) ?></td><td><?= e($user['nombre']) ?></td><td><?= e($user['email']) ?></td><td><?= e($user['rol']) ?></td><td><a class="btn btn-sm btn-outline-primary" href="index.php?route=users&edit=<?= (int)$user['id_usuario'] ?>">Editar</a></td></tr><?php endforeach; ?>
+        <?php if (!$users): ?><tr><td colspan="6" class="text-center text-secondary py-4">No hay cuentas que coincidan con estos filtros.</td></tr><?php endif; ?>
         </tbody></table></div>
     </div></section>
 </div>

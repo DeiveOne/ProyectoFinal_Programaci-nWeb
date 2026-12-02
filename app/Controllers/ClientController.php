@@ -36,7 +36,8 @@ final class ClientController
             $editing = $this->clients->find((int)$_GET['edit']);
             if (!$editing) { http_response_code(404); $error = 'No se encontró el cliente solicitado.'; }
         }
-        $clients = $this->clients->all();
+        $search = trim((string)($_GET['q'] ?? ''));
+        $clients = $this->clients->all($search);
         $flash = $_SESSION['flash'] ?? null; unset($_SESSION['flash']);
         require dirname(__DIR__) . '/Views/clients/index.php';
     }

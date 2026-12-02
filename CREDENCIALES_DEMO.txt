@@ -1,0 +1,23 @@
+LEXGESTIÓN JURÍDICA - CUENTAS DE PRUEBA
+
+Base de datos: db_abogados
+Contraseña para las tres cuentas: Prueba123
+
+ADMINISTRACIÓN
+Nombre: Mariana Torres Cárdenas
+Correo: admin.demo@example.test
+Contraseña: Prueba123
+
+PROCURADOR 1
+Nombre: Santiago Rojas Méndez
+Correo: procurador.uno@example.test
+Contraseña: Prueba123
+
+PROCURADOR 2
+Nombre: Valentina Herrera Pardo
+Correo: procurador.dos@example.test
+Contraseña: Prueba123
+
+Para cargar los datos ficticios, importa database/examples/datos_prueba_db_abogados.sql en db_abogados. El archivo agrega 30 clientes y 45 expedientes, además de conservar tres expedientes anteriores; distribuye los casos entre los dos procuradores. No elimina registros existentes.
+
+Todos los datos personales y casos son ficticios y se incluyen para pruebas locales. No usar estas claves en una instalación pública.
